@@ -32,6 +32,7 @@ For the full evaluation write-up (test queries, scores, discussion), see
 - Source citations for transparency
 - Confidence threshold to reduce hallucinations
 - Streamlit web interface
+- Sidebar upload of extra `.txt` documents, indexed live for the current session
 
 ---
 
@@ -177,9 +178,10 @@ Open the URL Streamlit prints (usually `http://localhost:8501`).
 ## Usage
 
 1. Start the application.
-2. Enter a question about Cartoon Network content.
-3. Choose either Extractive Mode or LLM Mode.
-4. View the generated answer and cited sources.
+2. (Optional) Upload extra `.txt` documents from the sidebar to add them to the index for this session.
+3. Enter a question about Cartoon Network content.
+4. Choose either Extractive Mode or LLM Mode.
+5. View the generated answer and cited sources.
 
 ---
 
@@ -198,7 +200,8 @@ Open the URL Streamlit prints (usually `http://localhost:8501`).
 ## Known Limitations
 
 - The system uses an in-memory vector index and does not persist embeddings to a
-  database.
+  database. Uploaded documents follow the same rule — they're indexed for the
+  running session only and are lost on restart.
 - The dataset is limited to the 21 Cartoon Network documents included in the project.
 - Retrieval quality depends on chunk size and document quality.
 - Confidence threshold (0.35) was chosen empirically and was not formally optimized.

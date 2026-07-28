@@ -39,6 +39,26 @@ class VectorStore:
             show_progress_bar=True,
         )
 
+    def add_chunks(self, new_chunks: List[Chunk]) -> None:
+        """Embed and append additional chunks to an already-built index, e.g.
+        documents uploaded at runtime through the interface."""
+        if not new_chunks:
+            return
+
+        texts = [c.text for c in new_chunks]
+        new_embeddings = self.model.encode(
+            texts,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+
+        self.chunks.extend(new_chunks)
+        self.embeddings = (
+            new_embeddings if self.embeddings is None
+            else np.vstack([self.embeddings, new_embeddings])
+        )
+
     def query(self, query_text: str, top_k: int = 3) -> List[Tuple[Chunk, float]]:
         """Return the top-k chunks most semantically similar to `query_text`,
         ranked by cosine similarity (highest first)."""

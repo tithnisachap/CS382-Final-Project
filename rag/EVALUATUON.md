@@ -29,7 +29,7 @@ Confidence Threshold: 0.35
 | Who is Dexter? | Dexter's Laboratory | Dexter's Laboratory | 0.62 | Correct |
 | What is Adventure Time about? | Adventure Time | Adventure Time | 0.57 | Correct |
 | Who is Finn? | Adventure Time | Adventure Time | 0.59 | Correct |
-| What is Generator Rex? | Generator Rex | Generator Rex | 0.56 | Correct |
+| What is Generator Rex? | (not in corpus) | Chowder | 0.30 | Correctly refused (below 0.35 threshold) |
 
 ---
 
@@ -39,6 +39,7 @@ Confidence Threshold: 0.35
 - Extractive mode provides fast responses without requiring an API key.
 - The confidence threshold prevents answers from being generated when retrieval quality is too low.
 - Source information is displayed alongside answers for transparency.
+- Out-of-corpus questions (e.g. "What is Generator Rex?", a show not in this dataset) correctly fall below the confidence threshold and trigger a refusal instead of a hallucinated answer.
 
 ---
 

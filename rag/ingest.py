@@ -124,6 +124,19 @@ def load_documents(folder: str) -> List[dict]:
     return docs
 
 
+def load_uploaded_document(filename: str, raw_bytes: bytes) -> dict:
+    """Build a {"title", "text"} doc dict from an uploaded .txt file.
+
+    Unlike load_documents(), this skips Wikipedia-specific export cleanup —
+    uploads can be any plain-text document, not just Wikipedia print-to-text
+    exports — and only collapses whitespace.
+    """
+    text = raw_bytes.decode("utf-8", errors="ignore")
+    text = " ".join(text.split())
+    title = os.path.splitext(filename)[0]
+    return {"title": title, "text": text}
+
+
 def _split_sentences(text: str) -> List[str]:
     return [s.strip() for s in _SENTENCE_BOUNDARY.split(text) if s.strip()]
 

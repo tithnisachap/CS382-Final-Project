@@ -13,7 +13,7 @@ import time
 
 import streamlit as st
 
-from rag.ingest import load_documents, build_chunk_records
+from rag.ingest import load_documents, build_chunk_records, load_uploaded_document
 from rag.embed_store import VectorStore
 from rag.generate import generate_answer, MIN_CONFIDENCE
 
@@ -40,6 +40,9 @@ def load_store():
 
 store, docs, chunks = load_store()
 
+if "uploaded_names" not in st.session_state:
+    st.session_state["uploaded_names"] = set()
+
 with st.sidebar:
     st.header("Settings")
     top_k = st.slider("Number of chunks to retrieve", min_value=1, max_value=10, value=3)
@@ -51,6 +54,31 @@ with st.sidebar:
         help="Below this cosine-similarity score, the assistant refuses to "
              "answer instead of guessing from a weak match.",
     )
+
+    st.divider()
+    st.header("Upload documents")
+    uploaded_files = st.file_uploader(
+        "Add .txt documents to the index",
+        type=["txt"],
+        accept_multiple_files=True,
+        help="Adds new documents to this running session's index. Not saved to disk — restart the app to reset.",
+    )
+
+    if uploaded_files:
+        new_files = [f for f in uploaded_files if f.name not in st.session_state["uploaded_names"]]
+        if new_files:
+            new_docs = [load_uploaded_document(f.name, f.getvalue()) for f in new_files]
+            new_docs = [d for d in new_docs if d["text"].strip()]
+            if new_docs:
+                new_chunks = build_chunk_records(new_docs)
+                store.add_chunks(new_chunks)
+                docs.extend(new_docs)
+                chunks.extend(new_chunks)
+                st.success(f"Indexed {len(new_docs)} uploaded document(s) → {len(new_chunks)} new chunks")
+            skipped = len(new_files) - len(new_docs)
+            if skipped:
+                st.warning(f"Skipped {skipped} empty file(s).")
+            st.session_state["uploaded_names"].update(f.name for f in new_files)
 
     st.divider()
     st.caption(f"Indexed **{len(docs)}** documents → **{len(chunks)}** chunks")
