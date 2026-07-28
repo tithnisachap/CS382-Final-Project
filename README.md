@@ -1,65 +1,230 @@
-# RAG-Based AI Search System — Starter Project
+# Cartoon Network RAG Knowledge Assistant
 
-This is a runnable starting point for your **final project**. It is intentionally
-minimal: every piece works today with zero API keys, and every piece has a clearly
-marked upgrade path so you can grow it into your real final submission.
+CS382 Final Project — Tithnisa Chap, Paragon International University
 
-## Run it
+## Project Overview
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+This is a Retrieval-Augmented Generation (RAG) system that answers questions about
+Cartoon Network shows and characters. Instead of relying only on a language model's
+internal knowledge, the application retrieves relevant passages from a collection of
+Cartoon Network documents and uses those passages to generate grounded answers.
 
-Open the URL Streamlit prints (usually `http://localhost:8501`) and ask a question
-like *"How does content-based filtering rank items?"* against the sample documents.
+The project demonstrates the complete RAG pipeline:
 
-## What's already working
+- Document ingestion
+- Text chunking
+- Embedding generation
+- Vector similarity retrieval
+- Answer generation
+- Source attribution
 
-- **Ingestion** (`rag/ingest.py`) — loads `.txt` files and splits them into
-  overlapping chunks.
-- **Retrieval** (`rag/embed_store.py`) — vectorizes chunks with TF-IDF (the same
-  technique from the Week 14 lab) and ranks them by cosine similarity.
-- **Generation** (`rag/generate.py`) — an `extractive` mode that needs no API key,
-  plus an `llm` mode stub ready for you to wire up a real model.
-- **Interface** (`app.py`) — a Streamlit search UI: query box, answer panel, and an
-  expandable, scored list of source chunks. Sidebar controls `top_k` and answer mode.
+For the full evaluation write-up (test queries, scores, discussion), see
+[rag/EVALUATUON.md](rag/EVALUATUON.md).
 
-## Project structure
+---
+
+## Features
+
+- Semantic search using sentence embeddings
+- Retrieval of relevant document chunks
+- Extractive answer mode (no API key required)
+- LLM answer mode using an external language model
+- Source citations for transparency
+- Confidence threshold to reduce hallucinations
+- Streamlit web interface
+
+---
+
+## Dataset
+
+The knowledge base contains 21 Cartoon Network-related documents covering shows,
+characters, and franchise information, e.g. Ben 10, Adventure Time, The Powerpuff
+Girls, Courage the Cowardly Dog, Dexter's Laboratory, Regular Show.
+
+Documents were collected from publicly available sources and converted into text
+format for indexing (`data/cartoon_network_docs/`).
+
+---
+
+## Project Structure
 
 ```
 final_project_starter/
-├── app.py                  # Streamlit interface
+├── app.py                        # Streamlit interface
 ├── requirements.txt
-├── data/sample_docs/        # replace with your own domain's documents
+├── data/
+│   ├── cartoon_network_docs/     # main knowledge base (21 documents)
+│   └── sample_docs/              # original starter sample docs
 └── rag/
-    ├── ingest.py            # load + chunk documents
-    ├── embed_store.py       # vectorize + similarity search
-    └── generate.py          # turn retrieved chunks into an answer
+    ├── ingest.py                 # load + chunk documents
+    ├── embed_store.py            # sentence-embedding vectorization + similarity search
+    ├── generate.py               # turn retrieved chunks into an answer (extractive / LLM)
+    ├── README.md                 # module-level documentation
+    └── EVALUATUON.md             # evaluation write-up (test queries, scores, discussion)
 ```
 
-## Your upgrade path (this is most of the final project)
+---
 
-1. **Swap in your own dataset.** Replace the files in `data/sample_docs/` with your
-   chosen domain (product docs, papers, articles, notes — anything text-heavy).
-2. **Upgrade retrieval from TF-IDF to real embeddings.** In `rag/embed_store.py`,
-   replace `TfidfVectorizer` with a sentence-embedding model (e.g.
-   `sentence-transformers`) or an embeddings API. Keep the `VectorStore.build` /
-   `.query` interface the same so `app.py` doesn't need to change.
-3. **Move to a real vector database once your corpus is large**, e.g. FAISS or
-   Chroma, for faster search than the in-memory cosine similarity used here.
-4. **Wire up an LLM in `rag/generate.py`'s `llm_answer`** so answers are generated
-   and grounded in the retrieved context, with citations back to source documents.
-5. **Extend the interface**: file upload for new documents, highlighting matched
-   terms, a settings panel for chunk size, response latency display, conversation
-   history, etc.
-6. **Add an evaluation section**: a small set of test queries with expected sources,
-   and a short write-up of what worked, what didn't, and why.
+## System Architecture
 
-## Why start from this
+### 1. Document Ingestion
 
-The retrieval mechanics here (chunk \u2192 vectorize \u2192 cosine similarity \u2192 rank) are
-exactly the ones you practiced in the Week 14 content-based filtering lab, just
-applied to document chunks instead of movies. Getting this skeleton running today
-means every future class session is an upgrade to a working system, not a fresh
-start.
+Documents are loaded from the dataset folder and cleaned before indexing.
+
+### 2. Chunking
+
+Each document is split into smaller chunks to improve retrieval accuracy.
+
+### 3. Embedding Generation
+
+The system uses `sentence-transformers/all-MiniLM-L6-v2` to convert document chunks
+into vector embeddings.
+
+### 4. Retrieval
+
+When a user submits a question:
+
+1. The query is embedded.
+2. Cosine similarity is computed.
+3. Top-k relevant chunks are retrieved.
+
+### 5. Answer Generation
+
+Two answer modes are available:
+
+- **Extractive Mode** — returns a concise answer directly from the highest-scoring
+  retrieved chunk. Requires no API key.
+- **LLM Mode** — retrieved chunks are provided as context to a language model, which
+  generates a grounded response while citing sources.
+
+### Architecture Flow
+
+```text
+Documents
+    ↓
+Cleaning
+    ↓
+Chunking
+    ↓
+Embeddings
+    ↓
+Vector Index
+    ↓
+User Query
+    ↓
+Query Embedding
+    ↓
+Similarity Search
+    ↓
+Top-k Chunks
+    ↓
+Answer Generation
+    ↓
+Response + Sources
+```
+
+---
+
+## Technologies Used
+
+- Python
+- Streamlit
+- Sentence Transformers
+- NumPy
+- Groq API (LLM Mode)
+
+---
+
+## Setup
+
+### Clone Repository
+
+```bash
+git clone https://github.com/tithnisachap/CS382-Final-Project.git
+cd CS382-Final-Project
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configure API Key (Optional, for LLM Mode)
+
+PowerShell:
+
+```powershell
+$env:GROQ_API_KEY="your_api_key"
+```
+
+Linux/macOS:
+
+```bash
+export GROQ_API_KEY="your_api_key"
+```
+
+### Run the Application
+
+```bash
+streamlit run app.py
+```
+
+Open the URL Streamlit prints (usually `http://localhost:8501`).
+
+---
+
+## Usage
+
+1. Start the application.
+2. Enter a question about Cartoon Network content.
+3. Choose either Extractive Mode or LLM Mode.
+4. View the generated answer and cited sources.
+
+---
+
+## Design Decisions
+
+- **SentenceTransformer Embeddings** — the MiniLM embedding model was chosen because
+  it provides good semantic retrieval performance while remaining lightweight enough
+  for local execution.
+- **Confidence Threshold** — a minimum similarity threshold (0.35) is used to prevent
+  the system from answering questions when retrieved context is weak.
+- **Source Attribution** — document titles are displayed alongside generated answers
+  to improve transparency and trustworthiness.
+
+---
+
+## Known Limitations
+
+- The system uses an in-memory vector index and does not persist embeddings to a
+  database.
+- The dataset is limited to the 21 Cartoon Network documents included in the project.
+- Retrieval quality depends on chunk size and document quality.
+- Confidence threshold (0.35) was chosen empirically and was not formally optimized.
+- Some Wikipedia citation artifacts may remain after cleaning.
+- LLM mode depends on external API (Groq) availability.
+
+---
+
+## Future Improvements
+
+- Larger dataset
+- FAISS or ChromaDB integration
+- Hybrid retrieval (keyword + semantic search)
+- Automatic evaluation metrics
+- Improved citation handling
+- Conversation memory
+
+---
+
+## Evaluation
+
+See [rag/EVALUATUON.md](rag/EVALUATUON.md) for 10 test queries, similarity scores,
+and a discussion of what worked and what didn't.
+
+---
+
+## Author
+
+Tithnisa Chap — CS382 Final Project — Paragon International University
