@@ -1,0 +1,227 @@
+# Cartoon Network RAG Knowledge Assistant
+
+## Project Overview
+
+This project is a Retrieval-Augmented Generation (RAG) system built for the CS382 Final Project.
+
+The system allows users to ask questions about Cartoon Network shows and characters. Instead of relying only on a language model's internal knowledge, the application retrieves relevant information from a collection of Cartoon Network documents and uses those retrieved passages to generate grounded answers.
+
+The project demonstrates the complete RAG pipeline:
+
+- Document ingestion
+- Text chunking
+- Embedding generation
+- Vector similarity retrieval
+- Answer generation
+- Source attribution
+
+---
+
+## Features
+
+- Semantic search using sentence embeddings
+- Retrieval of relevant document chunks
+- Extractive answer mode (no API key required)
+- LLM answer mode using an external language model
+- Source citations for transparency
+- Confidence threshold to reduce hallucinations
+- Streamlit web interface
+
+---
+
+## Dataset
+
+The knowledge base contains 21 Cartoon Network-related documents covering shows, characters, and franchise information.
+
+Examples include:
+
+- Ben 10
+- Adventure Time
+- The Powerpuff Girls
+- Courage the Cowardly Dog
+- Dexter's Laboratory
+- Regular Show
+
+Documents were collected from publicly available sources and converted into text format for indexing.
+
+---
+
+## System Architecture
+
+### 1. Document Ingestion
+
+Documents are loaded from the dataset folder and cleaned before indexing.
+
+### 2. Chunking
+
+Each document is split into smaller chunks to improve retrieval accuracy.
+
+### 3. Embedding Generation
+
+The system uses:
+
+```text
+sentence-transformers/all-MiniLM-L6-v2
+```
+
+to convert document chunks into vector embeddings.
+
+### 4. Retrieval
+
+When a user submits a question:
+
+1. The query is embedded.
+2. Cosine similarity is computed.
+3. Top-k relevant chunks are retrieved.
+
+### 5. Answer Generation
+
+Two answer modes are available:
+
+#### Extractive Mode
+
+Returns a concise answer directly from the highest-scoring retrieved chunk.
+
+#### LLM Mode
+
+Retrieved chunks are provided as context to a language model, which generates a grounded response while citing sources.
+
+### Architecture Flow
+
+```text
+Documents
+    ↓
+Cleaning
+    ↓
+Chunking
+    ↓
+Embeddings
+    ↓
+Vector Index
+    ↓
+User Query
+    ↓
+Query Embedding
+    ↓
+Similarity Search
+    ↓
+Top-k Chunks
+    ↓
+Answer Generation
+    ↓
+Response + Sources
+```
+
+---
+
+## Technologies Used
+
+- Python
+- Streamlit
+- Sentence Transformers
+- NumPy
+- Groq API (LLM Mode)
+
+---
+
+## Installation
+
+### Clone Repository
+
+```bash
+git clone <repository-url>
+cd <repository-folder>
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configure API Key (Optional)
+
+For LLM mode:
+
+PowerShell:
+
+```powershell
+$env:GROQ_API_KEY="your_api_key"
+```
+
+Linux/macOS:
+
+```bash
+export GROQ_API_KEY="your_api_key"
+```
+
+---
+
+## Running the Application
+
+```bash
+streamlit run app.py
+```
+
+Open the local URL shown in the terminal.
+
+---
+
+## Usage
+
+1. Start the application.
+2. Enter a question about Cartoon Network content.
+3. Choose either:
+
+- Extractive Mode
+- LLM Mode
+
+4. View the generated answer and cited sources.
+
+---
+
+## Design Decisions
+
+### SentenceTransformer Embeddings
+
+The MiniLM embedding model was chosen because it provides good semantic retrieval performance while remaining lightweight enough for local execution.
+
+### Confidence Threshold
+
+A minimum similarity threshold is used to prevent the system from answering questions when retrieved context is weak.
+
+### Source Attribution
+
+Document titles are displayed alongside generated answers to improve transparency and trustworthiness.
+
+---
+
+## Known Limitations
+
+- Small dataset size (21 documents).
+- Retrieval quality depends on chunk size and document quality.
+- Confidence threshold is heuristic and not automatically optimized.
+- Some Wikipedia citation artifacts may remain after cleaning.
+- LLM mode depends on external API availability.
+- Retrieval is performed in memory and does not use a dedicated vector database.
+
+---
+
+## Future Improvements
+
+- Larger dataset
+- FAISS or ChromaDB integration
+- Hybrid retrieval (keyword + semantic search)
+- Automatic evaluation metrics
+- Improved citation handling
+- Conversation memory
+
+---
+
+## Author
+
+Tithnisa Chap
+
+CS382 Final Project
+
+Paragon International University

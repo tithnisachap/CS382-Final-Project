@@ -1,0 +1,12 @@
+# Core (required to run the app as-is)
+streamlit
+numpy
+sentence-transformers
+
+# Required for "llm" answer mode in rag/generate.py.
+# Extractive mode works fine without this installed.
+groq>=0.11.0
+
+# Optional upgrades — install when you get there
+# faiss-cpu               # or chromadb, for a real vector database at scale
+# pypdf                    # if you want to ingest PDF documents

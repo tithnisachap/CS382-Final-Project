@@ -1,0 +1,115 @@
+"""
+Cartoon Network Knowledge Assistant — a Retrieval-Augmented Generation demo.
+
+Run with:
+    streamlit run app.py
+
+Pipeline: rag/ingest.py loads + cleans + chunks the documents, rag/embed_store.py
+embeds and retrieves the most relevant chunks, rag/generate.py turns those
+chunks into a grounded answer (extractive or Groq-generated).
+"""
+
+import time
+
+import streamlit as st
+
+from rag.ingest import load_documents, build_chunk_records
+from rag.embed_store import VectorStore
+from rag.generate import generate_answer, MIN_CONFIDENCE
+
+DATA_FOLDER = "data/cartoon_network_docs"
+
+EXAMPLE_QUESTIONS = [
+    "Who created Ben 10?",
+    "What network does Adventure Time air on?",
+    "What is We Bare Bears about?",
+    "When did Steven Universe premiere?",
+]
+
+st.set_page_config(page_title="Cartoon Network Knowledge Assistant", page_icon="📺", layout="wide")
+
+
+@st.cache_resource(show_spinner="Loading and indexing documents...")
+def load_store():
+    docs = load_documents(DATA_FOLDER)
+    chunks = build_chunk_records(docs)
+    store = VectorStore()
+    store.build(chunks)
+    return store, docs, chunks
+
+
+store, docs, chunks = load_store()
+
+with st.sidebar:
+    st.header("Settings")
+    top_k = st.slider("Number of chunks to retrieve", min_value=1, max_value=10, value=3)
+    mode = st.radio("Answer mode", ["extractive", "llm"], index=0,
+                     help="Extractive works with no setup. LLM mode needs GROQ_API_KEY set.")
+    min_confidence = st.slider(
+        "Minimum similarity confidence", min_value=0.0, max_value=1.0,
+        value=MIN_CONFIDENCE, step=0.05,
+        help="Below this cosine-similarity score, the assistant refuses to "
+             "answer instead of guessing from a weak match.",
+    )
+
+    st.divider()
+    st.caption(f"Indexed **{len(docs)}** documents → **{len(chunks)}** chunks")
+
+    with st.expander("Index stats"):
+        index_stats = store.stats()
+        st.write(f"- Embedding model: `{index_stats['model_name']}`")
+        st.write(f"- Embedding dimension: {index_stats['embedding_dim']}")
+        st.write(f"- Indexed chunks: {index_stats['num_chunks']}")
+
+    with st.expander("Documents in this index"):
+        for d in docs:
+            st.write(f"- {d['title']}")
+
+st.title("📺 Cartoon Network Knowledge Assistant")
+st.caption("Ask anything about Cartoon Network shows and characters.")
+
+if "query" not in st.session_state:
+    st.session_state["query"] = ""
+if "run_search" not in st.session_state:
+    st.session_state["run_search"] = False
+
+st.caption("Try an example:")
+example_cols = st.columns(len(EXAMPLE_QUESTIONS))
+for col, question in zip(example_cols, EXAMPLE_QUESTIONS):
+    if col.button(question, use_container_width=True):
+        st.session_state["query"] = question
+        st.session_state["run_search"] = True
+
+query = st.text_input("Your question", key="query", placeholder="e.g. Who created Ben 10?")
+search_clicked = st.button("Search", type="primary")
+
+run_search = search_clicked or st.session_state["run_search"]
+st.session_state["run_search"] = False  # one-shot trigger from an example button
+
+if run_search and query.strip():
+    retrieval_start = time.perf_counter()
+    retrieved = store.query(query, top_k=top_k)
+    retrieval_ms = (time.perf_counter() - retrieval_start) * 1000
+
+    generation_start = time.perf_counter()
+    answer = generate_answer(query, retrieved, mode=mode, min_confidence=min_confidence)
+    generation_ms = (time.perf_counter() - generation_start) * 1000
+
+    st.subheader("Answer")
+    st.markdown(answer)
+
+    with st.expander("⏱️ Query diagnostics"):
+        top_score = retrieved[0][1] if retrieved else 0.0
+        d1, d2, d3, d4 = st.columns(4)
+        d1.metric("Chunks retrieved", len(retrieved))
+        d2.metric("Top similarity", f"{top_score:.2f}")
+        d3.metric("Retrieval time", f"{retrieval_ms:.0f} ms")
+        d4.metric("Generation time", f"{generation_ms:.0f} ms")
+
+    st.subheader("Sources")
+    for chunk, score in retrieved:
+        confidence_icon = "🟢" if score >= min_confidence else "🔴"
+        with st.expander(f"{confidence_icon} {chunk.doc_title}  ·  similarity {score:.2f}"):
+            st.write(chunk.text)
+elif run_search:
+    st.warning("Type a question first.")
