@@ -20,10 +20,10 @@ from .ingest import Chunk
 
 MIN_CONFIDENCE = 0.35
 
-# llama-3.3-70b-versatile: best answer quality, 1,000 free requests/day.
-# Swap to llama-3.1-8b-instant (14,400/day) via GROQ_MODEL if you need higher
-# throughput for a live demo.
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+# llama-3.1-8b-instant: much faster time-to-first-token, 14,400 free
+# requests/day — good default for a live demo. Swap to llama-3.3-70b-versatile
+# via GROQ_MODEL if you want higher answer quality over speed.
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
 
 SYSTEM_PROMPT = """You are a knowledge assistant for a Cartoon Network RAG (Retrieval-Augmented Generation) system.
 
@@ -150,6 +150,49 @@ Question:
     )
 
     return f"{answer}\n\n**Sources consulted:** {sources}"
+
+
+def llm_answer_stream(query: str, retrieved: List[Tuple[Chunk, float]]):
+    """Same as llm_answer, but yields text chunks as Groq generates them so
+    the UI can render tokens incrementally instead of waiting for the full
+    response. Caller must already have checked confidence + API key."""
+
+    context = "\n\n".join(
+        f"[{i+1}] Source: {chunk.doc_title}\n{chunk.text}"
+        for i, (chunk, _) in enumerate(retrieved)
+    )
+
+    user_message = f"""Context passages:
+
+{context}
+
+Question:
+{query}
+"""
+
+    client = Groq(api_key=os.environ["GROQ_API_KEY"])
+
+    try:
+        stream = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+            temperature=0.2,
+            max_tokens=800,
+            stream=True,
+        )
+        for event in stream:
+            delta = event.choices[0].delta.content
+            if delta:
+                yield delta
+    except Exception as e:
+        yield f"\n\nGroq Error\n\n{type(e).__name__}: {e}"
+        return
+
+    sources = ", ".join(sorted({chunk.doc_title for chunk, _ in retrieved}))
+    yield f"\n\n**Sources consulted:** {sources}"
 
 
 def generate_answer(

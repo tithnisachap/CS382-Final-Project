@@ -3,7 +3,14 @@ Vector store: embeds chunks with Sentence Transformers and retrieves the
 most semantically similar ones to a query via cosine similarity.
 """
 
+import os
 from typing import List, Optional, Tuple
+
+# The model is already cached locally after the first run, so skip the
+# Hugging Face Hub network round-trip (version/metadata check) on every
+# subsequent load — that check alone can add several seconds.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 import numpy as np
 from sentence_transformers import SentenceTransformer

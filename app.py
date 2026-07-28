@@ -9,13 +9,14 @@ embeds and retrieves the most relevant chunks, rag/generate.py turns those
 chunks into a grounded answer (extractive or Groq-generated).
 """
 
+import os
 import time
 
 import streamlit as st
 
 from rag.ingest import load_documents, build_chunk_records, load_uploaded_document
 from rag.embed_store import VectorStore
-from rag.generate import generate_answer, MIN_CONFIDENCE
+from rag.generate import generate_answer, llm_answer_stream, MIN_CONFIDENCE
 
 DATA_FOLDER = "data/cartoon_network_docs"
 
@@ -116,15 +117,27 @@ st.session_state["run_search"] = False  # one-shot trigger from an example butto
 
 if run_search and query.strip():
     retrieval_start = time.perf_counter()
-    retrieved = store.query(query, top_k=top_k)
+    with st.spinner("Retrieving relevant chunks..."):
+        retrieved = store.query(query, top_k=top_k)
     retrieval_ms = (time.perf_counter() - retrieval_start) * 1000
 
-    generation_start = time.perf_counter()
-    answer = generate_answer(query, retrieved, mode=mode, min_confidence=min_confidence)
-    generation_ms = (time.perf_counter() - generation_start) * 1000
-
     st.subheader("Answer")
-    st.markdown(answer)
+
+    can_stream = (
+        mode == "llm"
+        and retrieved
+        and retrieved[0][1] >= min_confidence
+        and bool(os.environ.get("GROQ_API_KEY"))
+    )
+
+    generation_start = time.perf_counter()
+    if can_stream:
+        answer = st.write_stream(llm_answer_stream(query, retrieved))
+    else:
+        with st.spinner("Generating answer..."):
+            answer = generate_answer(query, retrieved, mode=mode, min_confidence=min_confidence)
+        st.markdown(answer)
+    generation_ms = (time.perf_counter() - generation_start) * 1000
 
     with st.expander("⏱️ Query diagnostics"):
         top_score = retrieved[0][1] if retrieved else 0.0
