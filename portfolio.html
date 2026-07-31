@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tithnisa Chap — Portfolio</title>
+<meta name="description" content="Computer Science student portfolio featuring a Retrieval-Augmented Generation search system.">
+<style>
+  :root{
+    --bg:#F5F6F8;
+    --bg-raised:#FFFFFF;
+    --bg-sunken:#ECEFF3;
+    --ink:#14181F;
+    --ink-soft:#4A5160;
+    --ink-faint:#7B8291;
+    --border:#DBDFE6;
+    --border-strong:#C3C9D3;
+    --accent:#0E7A72;
+    --accent-strong:#0A5C56;
+    --accent-2:#6B5CA5;
+    --good:#2F7D4F;
+    --good-bg:#E4F2E9;
+    --warn:#9C6A08;
+    --warn-bg:#F5EBD6;
+    --shadow: 0 1px 2px rgba(20,24,31,0.04), 0 8px 24px -12px rgba(20,24,31,0.12);
+    --radius: 3px;
+    --serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", "Consolas", "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0B0E14;
+      --bg-raised:#121620;
+      --bg-sunken:#171C27;
+      --ink:#E7E9EE;
+      --ink-soft:#AAB1BE;
+      --ink-faint:#767E8C;
+      --border:#242B39;
+      --border-strong:#333C4E;
+      --accent:#3FBDB2;
+      --accent-strong:#7BD8CF;
+      --accent-2:#A895E0;
+      --good:#59B47D;
+      --good-bg:#173323;
+      --warn:#D9A845;
+      --warn-bg:#332A14;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B0E14; --bg-raised:#121620; --bg-sunken:#171C27;
+    --ink:#E7E9EE; --ink-soft:#AAB1BE; --ink-faint:#767E8C;
+    --border:#242B39; --border-strong:#333C4E;
+    --accent:#3FBDB2; --accent-strong:#7BD8CF; --accent-2:#A895E0;
+    --good:#59B47D; --good-bg:#173323; --warn:#D9A845; --warn-bg:#332A14;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+  :root[data-theme="light"]{
+    --bg:#F5F6F8; --bg-raised:#FFFFFF; --bg-sunken:#ECEFF3;
+    --ink:#14181F; --ink-soft:#4A5160; --ink-faint:#7B8291;
+    --border:#DBDFE6; --border-strong:#C3C9D3;
+    --accent:#0E7A72; --accent-strong:#0A5C56; --accent-2:#6B5CA5;
+    --good:#2F7D4F; --good-bg:#E4F2E9; --warn:#9C6A08; --warn-bg:#F5EBD6;
+    --shadow: 0 1px 2px rgba(20,24,31,0.04), 0 8px 24px -12px rgba(20,24,31,0.12);
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent); color:#fff; }
+
+  a{ color:var(--accent-strong); text-decoration-thickness:1px; text-underline-offset:2px; }
+  a:focus-visible, button:focus-visible, .navlink:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px; border-radius:2px;
+  }
+
+  h1,h2,h3,h4{ font-family:var(--serif); font-weight:600; margin:0; text-wrap:balance; color:var(--ink); }
+  .eyebrow{
+    font-family:var(--mono); font-size:0.75rem; letter-spacing:0.09em; text-transform:uppercase;
+    color:var(--accent-strong); font-weight:600;
+  }
+  p{ margin:0; }
+  .prose p + p{ margin-top:0.9em; }
+
+  /* ---- shell layout ---- */
+  .shell{
+    display:grid;
+    grid-template-columns: 220px minmax(0,1fr);
+    max-width:1180px;
+    margin:0 auto;
+  }
+  @media (max-width:920px){
+    .shell{ grid-template-columns: 1fr; }
+  }
+
+  /* ---- side nav ---- */
+  .sidenav{
+    position:sticky; top:0; align-self:start;
+    height:100vh;
+    padding:2.75rem 1.5rem 2rem 2rem;
+    display:flex; flex-direction:column; gap:2.5rem;
+  }
+  @media (max-width:920px){
+    .sidenav{
+      position:static; height:auto; padding:1.1rem 1.25rem;
+      flex-direction:row; align-items:center; justify-content:space-between; gap:1rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg-raised);
+    }
+    .sidenav .navmark{ display:none; }
+  }
+  .navmark{
+    font-family:var(--serif); font-size:1.15rem; font-weight:600;
+  }
+  .navmark span{ color:var(--accent-strong); }
+  .navlist{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.15rem; }
+  @media (max-width:920px){
+    .navlist{ flex-direction:row; gap:1.1rem; overflow-x:auto; }
+  }
+  .navlink{
+    font-family:var(--mono); font-size:0.8rem; letter-spacing:0.03em;
+    color:var(--ink-faint); text-decoration:none; display:block;
+    padding:0.4rem 0.6rem; border-left:2px solid transparent; white-space:nowrap;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  @media (max-width:920px){ .navlink{ border-left:none; border-bottom:2px solid transparent; padding:0.2rem 0; } }
+  .navlink:hover{ color:var(--ink); }
+  .navlink.active{ color:var(--accent-strong); border-left-color:var(--accent); }
+  @media (max-width:920px){ .navlink.active{ border-bottom-color:var(--accent); } }
+
+  .navfoot{ margin-top:auto; font-family:var(--mono); font-size:0.72rem; color:var(--ink-faint); }
+  @media (max-width:920px){ .navfoot{ display:none; } }
+
+  /* ---- main column ---- */
+  main{ min-width:0; }
+  section{ padding:4.5rem 2rem; border-bottom:1px solid var(--border); }
+  section:last-of-type{ border-bottom:none; }
+  @media (max-width:640px){ section{ padding:3rem 1.25rem; } }
+  .section-inner{ max-width:760px; }
+  .section-inner.wide{ max-width:960px; }
+
+  /* ---- hero ---- */
+  .hero{ padding-top:3.5rem; }
+  .hero-top{ display:flex; gap:1.5rem; align-items:center; margin-bottom:1.75rem; }
+  .avatar{
+    width:68px; height:68px; border-radius:50%; flex:none;
+    background:linear-gradient(155deg, var(--accent) 0%, var(--accent-2) 100%);
+    color:#fff; font-family:var(--serif); font-weight:600; font-size:1.5rem;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow);
+  }
+  .hero h1{ font-size:clamp(2.1rem, 4vw, 2.9rem); line-height:1.08; }
+  .hero .role{ font-family:var(--mono); color:var(--ink-soft); font-size:0.95rem; margin-top:0.4rem; }
+  .hero .lede{ font-size:1.1rem; color:var(--ink-soft); max-width:640px; margin-top:1.4rem; }
+  .contact-row{
+    display:flex; flex-wrap:wrap; gap:0.5rem 1.4rem; margin-top:1.75rem;
+    font-family:var(--mono); font-size:0.82rem; color:var(--ink-soft);
+  }
+  .contact-row a{ color:inherit; }
+  .contact-row span{ display:inline-flex; align-items:center; gap:0.4rem; }
+  .dot{ width:5px; height:5px; border-radius:50%; background:var(--accent); flex:none; }
+
+  h2.section-title{ font-size:1.9rem; margin-bottom:0.3rem; }
+  .section-kicker{ margin-bottom:0.9rem; }
+  .section-head{ margin-bottom:2.2rem; }
+
+  /* ---- featured project card ---- */
+  .project-card{
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .project-card-body{ padding:2rem; }
+  @media (max-width:640px){ .project-card-body{ padding:1.35rem; } }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:1rem; }
+  .tag{
+    font-family:var(--mono); font-size:0.72rem; letter-spacing:0.02em;
+    padding:0.28rem 0.6rem; border:1px solid var(--border-strong); border-radius:2px;
+    color:var(--ink-soft); background:var(--bg-sunken);
+  }
+  .btn-row{ display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.6rem; }
+  .btn{
+    font-family:var(--mono); font-size:0.82rem; text-decoration:none;
+    padding:0.6rem 1rem; border-radius:2px; border:1px solid var(--border-strong);
+    color:var(--ink); display:inline-flex; align-items:center; gap:0.5rem;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .btn:hover{ border-color:var(--accent); color:var(--accent-strong); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover{ background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; }
+  .btn.placeholder{ border-style:dashed; color:var(--ink-faint); }
+  .btn.placeholder:hover{ color:var(--warn); border-color:var(--warn); }
+
+  h3.sub{ font-size:1.2rem; margin-top:2.6rem; margin-bottom:0.9rem; }
+  h3.sub:first-of-type{ margin-top:2.4rem; }
+
+  /* ---- architecture diagram ---- */
+  .diagram-wrap{ overflow-x:auto; margin-top:0.5rem; padding-bottom:0.4rem; }
+  .diagram{ display:flex; flex-direction:column; gap:0.55rem; min-width:640px; }
+  .diagram-row{ display:flex; align-items:center; gap:0; }
+  .diagram-label{
+    font-family:var(--mono); font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ink-faint); width:96px; flex:none;
+  }
+  .dstep{
+    font-family:var(--mono); font-size:0.78rem; color:var(--ink);
+    background:var(--bg-sunken); border:1px solid var(--border-strong); border-radius:2px;
+    padding:0.5rem 0.7rem; white-space:nowrap;
+  }
+  .dstep.accent{ border-color:var(--accent); color:var(--accent-strong); background:color-mix(in srgb, var(--accent) 10%, var(--bg-sunken)); }
+  .darrow{ color:var(--ink-faint); padding:0 0.5rem; font-size:0.85rem; }
+  .djoin{
+    font-family:var(--mono); font-size:0.68rem; color:var(--ink-faint); text-align:center;
+    padding:0.15rem 0 0.15rem 96px;
+  }
+
+  /* ---- evaluation table ---- */
+  .table-wrap{ overflow-x:auto; margin-top:0.5rem; border:1px solid var(--border); border-radius:var(--radius); }
+  table{ width:100%; border-collapse:collapse; min-width:560px; font-size:0.88rem; }
+  thead th{
+    text-align:left; font-family:var(--mono); font-size:0.7rem; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--ink-faint); background:var(--bg-sunken); padding:0.65rem 0.8rem; border-bottom:1px solid var(--border);
+  }
+  tbody td{ padding:0.65rem 0.8rem; border-bottom:1px solid var(--border); color:var(--ink-soft); vertical-align:top; }
+  tbody tr:last-child td{ border-bottom:none; }
+  td.score{ font-family:var(--mono); font-variant-numeric:tabular-nums; color:var(--ink); }
+  td.q{ color:var(--ink); }
+  .chip{
+    font-family:var(--mono); font-size:0.72rem; padding:0.2rem 0.55rem; border-radius:2px; display:inline-block;
+    white-space:nowrap;
+  }
+  .chip.good{ background:var(--good-bg); color:var(--good); }
+  .chip.warn{ background:var(--warn-bg); color:var(--warn); }
+
+  .list{ margin:0.9rem 0 0 0; padding-left:1.1rem; color:var(--ink-soft); }
+  .list li + li{ margin-top:0.5rem; }
+  .list li::marker{ color:var(--accent); }
+
+  blockquote.callout{
+    margin:1.5rem 0 0 0; padding:0.9rem 1.1rem; border-left:2px solid var(--accent-2);
+    background:var(--bg-sunken); font-size:0.92rem; color:var(--ink-soft); border-radius:0 2px 2px 0;
+  }
+
+  /* ---- experience timeline ---- */
+  .timeline{ display:flex; flex-direction:column; gap:2rem; margin-top:0.5rem; }
+  .tl-item{ display:grid; grid-template-columns:130px 1fr; gap:1.5rem; }
+  @media (max-width:560px){ .tl-item{ grid-template-columns:1fr; gap:0.4rem; } }
+  .tl-when{ font-family:var(--mono); font-size:0.78rem; color:var(--ink-faint); padding-top:0.2rem; }
+  .tl-role{ font-family:var(--serif); font-size:1.08rem; font-weight:600; }
+  .tl-org{ font-family:var(--mono); font-size:0.8rem; color:var(--accent-strong); margin-top:0.15rem; }
+
+  /* ---- skills / education grid ---- */
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; margin-top:0.5rem; }
+  @media (max-width:640px){ .grid2{ grid-template-columns:1fr; gap:2rem; } }
+  .skill-group + .skill-group{ margin-top:1.6rem; }
+  .skill-group h4{ font-family:var(--mono); font-size:0.75rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; margin-bottom:0.6rem; }
+  .pill-row{ display:flex; flex-wrap:wrap; gap:0.4rem; }
+  .pill{ font-size:0.85rem; padding:0.3rem 0.65rem; border:1px solid var(--border-strong); border-radius:999px; color:var(--ink-soft); }
+
+  .edu-item + .edu-item{ margin-top:1.4rem; }
+  .edu-school{ font-family:var(--serif); font-weight:600; font-size:1rem; }
+  .edu-degree{ color:var(--ink-soft); font-size:0.92rem; margin-top:0.1rem; }
+  .edu-when{ font-family:var(--mono); font-size:0.76rem; color:var(--ink-faint); margin-top:0.15rem; }
+
+  /* ---- contact / references ---- */
+  .ref-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1.2rem; margin-top:1rem; }
+  .ref-card{ border:1px solid var(--border); border-radius:var(--radius); padding:1rem 1.1rem; background:var(--bg-raised); }
+  .ref-name{ font-weight:600; font-size:0.92rem; }
+  .ref-role{ font-family:var(--mono); font-size:0.76rem; color:var(--ink-faint); margin-top:0.2rem; }
+  .ref-email{ font-family:var(--mono); font-size:0.78rem; margin-top:0.4rem; display:block; }
+
+  footer{ padding:2.5rem 2rem 4rem; }
+  footer .section-inner{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; align-items:center; }
+  footer p{ font-family:var(--mono); font-size:0.76rem; color:var(--ink-faint); }
+
+  @media (prefers-reduced-motion: no-preference){
+    .reveal{ opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease; }
+    .reveal.in{ opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidenav" aria-label="Section navigation">
+    <div class="navmark">T<span>·</span>C</div>
+    <ul class="navlist">
+      <li><a class="navlink" data-nav href="#intro">Intro</a></li>
+      <li><a class="navlink" data-nav href="#project">Featured&nbsp;project</a></li>
+      <li><a class="navlink" data-nav href="#experience">Experience</a></li>
+      <li><a class="navlink" data-nav href="#skills">Skills</a></li>
+      <li><a class="navlink" data-nav href="#education">Education</a></li>
+      <li><a class="navlink" data-nav href="#contact">Contact</a></li>
+    </ul>
+    <div class="navfoot">Phnom&nbsp;Penh, Cambodia</div>
+  </nav>
+
+  <main>
+    <section id="intro" class="hero">
+      <div class="section-inner">
+        <div class="hero-top">
+          <div class="avatar" aria-hidden="true">TC</div>
+          <div>
+            <h1>Tithnisa Chap</h1>
+            <div class="role">Computer Science Student · Paragon International University</div>
+          </div>
+        </div>
+        <p class="lede">Building systems that retrieve before they answer. Currently focused on retrieval-augmented generation, semantic search, and web development — with a background in teaching and community organizing that shapes how I design for real users.</p>
+        <div class="contact-row">
+          <span><span class="dot"></span><a href="mailto:tithnisachap@gmail.com">tithnisachap@gmail.com</a></span>
+          <span><span class="dot"></span>+855 11 339938</span>
+          <span><span class="dot"></span>Phnom Penh, Cambodia</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="project">
+      <div class="section-inner wide">
+        <div class="section-head">
+          <div class="eyebrow section-kicker">Featured project · CS382 Final Project</div>
+          <h2 class="section-title">RAG-Based AI Search System</h2>
+          <p style="color:var(--ink-soft); margin-top:0.4rem;">A retrieval-augmented question-answering system for Cartoon Network shows and characters.</p>
+        </div>
+
+        <div class="project-card">
+          <div class="project-card-body">
+            <p class="prose" style="color:var(--ink-soft);">Instead of relying on a language model's internal knowledge, the system retrieves relevant passages from a 21-document knowledge base and grounds every answer in that retrieved context — with source citations, a confidence threshold to suppress weak answers, and a live Streamlit interface.</p>
+
+            <div class="tag-row">
+              <span class="tag">Python</span>
+              <span class="tag">Streamlit</span>
+              <span class="tag">Sentence-Transformers</span>
+              <span class="tag">NumPy</span>
+              <span class="tag">Groq API</span>
+            </div>
+
+            <div class="btn-row">
+              <a class="btn primary" href="https://github.com/tithnisachap/CS382-Final-Project" target="_blank" rel="noopener">GitHub repository ↗</a>
+              <a class="btn" href="https://drive.google.com/file/d/1KJ5BRcMZI_b_1UoWMAVTrT6-W6V3r5aE/view?usp=sharing" target="_blank" rel="noopener">Demo video ↗</a>
+              <a class="btn" href="https://drive.google.com/file/d/1ETv52631dvKU48ore7-qpC5bcil-q9g7/view?usp=sharing" target="_blank" rel="noopener">Slides ↗</a>
+            </div>
+
+            <h3 class="sub">Architecture</h3>
+            <p class="prose" style="color:var(--ink-soft);">Documents are indexed offline; questions are answered by embedding the query and searching that index at runtime.</p>
+            <div class="diagram-wrap">
+              <div class="diagram">
+                <div class="diagram-row">
+                  <span class="diagram-label">Indexing</span>
+                  <span class="dstep">Documents</span><span class="darrow">→</span>
+                  <span class="dstep">Cleaning</span><span class="darrow">→</span>
+                  <span class="dstep">Chunking</span><span class="darrow">→</span>
+                  <span class="dstep">Embeddings</span><span class="darrow">→</span>
+                  <span class="dstep accent">Vector Index</span>
+                </div>
+                <div class="djoin">↓ read at query time ↓</div>
+                <div class="diagram-row">
+                  <span class="diagram-label">Query</span>
+                  <span class="dstep">Question</span><span class="darrow">→</span>
+                  <span class="dstep">Query Embedding</span><span class="darrow">→</span>
+                  <span class="dstep">Similarity Search</span><span class="darrow">→</span>
+                  <span class="dstep">Top-k Chunks</span><span class="darrow">→</span>
+                  <span class="dstep accent">Answer + Sources</span>
+                </div>
+              </div>
+            </div>
+            <p class="prose" style="color:var(--ink-soft); margin-top:1rem;">Two answer modes: <strong style="color:var(--ink)">extractive</strong>, which returns the highest-scoring chunk directly with no API key required, and <strong style="color:var(--ink)">LLM mode</strong>, which streams a grounded, cited response from Groq built on the retrieved context.</p>
+
+            <h3 class="sub">Design decisions</h3>
+            <ul class="list">
+              <li><strong style="color:var(--ink)">MiniLM embeddings</strong> (<code>all-MiniLM-L6-v2</code>) — strong semantic retrieval, light enough to run locally without a GPU.</li>
+              <li><strong style="color:var(--ink)">Confidence threshold</strong> (0.35 cosine similarity) — the system refuses to answer when retrieved context is weak, trading recall for fewer hallucinated answers.</li>
+              <li><strong style="color:var(--ink)">Source attribution</strong> — every answer shows its originating document, so users can verify rather than trust blindly.</li>
+              <li><strong style="color:var(--ink)">In-memory index</strong> — kept the system dependency-light for the project's scope; a deliberate simplicity/persistence tradeoff, not an oversight.</li>
+            </ul>
+
+            <h3 class="sub">Evaluation</h3>
+            <p class="prose" style="color:var(--ink-soft);">10 manually written test queries, one deliberately out-of-corpus:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Query</th><th>Retrieved source</th><th>Score</th><th>Result</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="q">Who is Ben Tennyson?</td><td>Ben 10</td><td class="score">0.63</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">What is the Omnitrix?</td><td>Ben 10</td><td class="score">0.61</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">Who are the Powerpuff Girls?</td><td>The Powerpuff Girls</td><td class="score">0.67</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">What is Courage afraid of?</td><td>Courage the Cowardly Dog</td><td class="score">0.58</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">Who lives in Townsville?</td><td>The Powerpuff Girls</td><td class="score">0.55</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">What is Samurai Jack's mission?</td><td>Samurai Jack</td><td class="score">0.60</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">Who is Dexter?</td><td>Dexter's Laboratory</td><td class="score">0.62</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">What is Adventure Time about?</td><td>Adventure Time</td><td class="score">0.57</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">Who is Finn?</td><td>Adventure Time</td><td class="score">0.59</td><td><span class="chip good">Correct</span></td></tr>
+                  <tr><td class="q">What is Generator Rex? <em>(not in corpus)</em></td><td>Chowder</td><td class="score">0.30</td><td><span class="chip warn">Refused</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <blockquote class="callout">9 of 10 queries retrieved the correct source well above the confidence threshold; the one out-of-corpus query correctly triggered a refusal instead of a hallucinated answer — validating the threshold as a design choice, not just a tuning parameter.</blockquote>
+
+            <h3 class="sub">What I learned</h3>
+            <ul class="list">
+              <li>Retrieval quality — not the generation model — determines most of end-to-end RAG performance; failures traced back to chunking and embeddings far more often than to the LLM.</li>
+              <li>A refusal mechanism is a feature: without the confidence threshold, out-of-corpus queries produced confident-sounding hallucinations instead of an honest "I don't know."</li>
+              <li>Streaming output changes perceived responsiveness even when total latency is unchanged — a UX lesson as much as a technical one.</li>
+              <li>Documenting known limitations (in-memory index, un-tuned threshold) openly is part of the engineering, not an admission of failure.</li>
+            </ul>
+
+            <h3 class="sub">Future improvements</h3>
+            <div class="pill-row">
+              <span class="pill">Larger dataset</span>
+              <span class="pill">FAISS / ChromaDB</span>
+              <span class="pill">Hybrid retrieval</span>
+              <span class="pill">Automated eval metrics</span>
+              <span class="pill">Conversation memory</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="eyebrow section-kicker">Experience</div>
+          <h2 class="section-title">Where I've worked</h2>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-when">2025 — Present</div>
+            <div>
+              <div class="tl-role">Tutor</div>
+              <div class="tl-org">S.E.T Science Education Teaching</div>
+              <ul class="list">
+                <li>Teach mathematics and English to students of varying levels</li>
+                <li>Help students improve academic performance and confidence</li>
+                <li>Monitor student progress and provide constructive feedback</li>
+                <li>Develop communication and interpersonal skills through one-on-one instruction</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-when">2023</div>
+            <div>
+              <div class="tl-role">Rodwell Ambassador</div>
+              <div class="tl-org">Rodwell Learning Center</div>
+              <ul class="list">
+                <li>Planned and produced activities for high school students</li>
+                <li>Coordinated community services and exchange programs</li>
+                <li>Resolved student complaints quickly and professionally</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-when">2023</div>
+            <div>
+              <div class="tl-role">Organizer</div>
+              <div class="tl-org">Washing4Fund</div>
+              <ul class="list">
+                <li>Database administration and website design</li>
+                <li>Built the logic for a streamlined ad-serving platform that scaled</li>
+                <li>Supported educational institutions and Blackboard classroom management</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="eyebrow section-kicker">Skills</div>
+          <h2 class="section-title">Toolbox</h2>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="skill-group">
+              <h4>Languages &amp; frameworks</h4>
+              <div class="pill-row">
+                <span class="pill">Python</span>
+                <span class="pill">HTML</span>
+                <span class="pill">CSS</span>
+                <span class="pill">JavaScript</span>
+                <span class="pill">PHP</span>
+                <span class="pill">C++</span>
+                <span class="pill">Java</span>
+              </div>
+            </div>
+            <div class="skill-group">
+              <h4>Spoken languages</h4>
+              <div class="pill-row">
+                <span class="pill">Khmer</span>
+                <span class="pill">English</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="skill-group">
+              <h4>Working style</h4>
+              <div class="pill-row">
+                <span class="pill">Critical thinking</span>
+                <span class="pill">Adaptability</span>
+                <span class="pill">Communication</span>
+                <span class="pill">Team collaboration</span>
+                <span class="pill">Problem solving</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="eyebrow section-kicker">Education</div>
+          <h2 class="section-title">Academic background</h2>
+        </div>
+        <div class="edu-item">
+          <div class="edu-school">Paragon International University</div>
+          <div class="edu-degree">Bachelor of Computer Science</div>
+          <div class="edu-when">2024 — Present</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-school">Australian Center of Education</div>
+          <div class="edu-degree">General English Program</div>
+          <div class="edu-when">2019 — 2023</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-school">Beltei International School</div>
+          <div class="edu-degree">High School Diploma</div>
+          <div class="edu-when">2017 — 2023</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="eyebrow section-kicker">Contact &amp; references</div>
+          <h2 class="section-title">Get in touch</h2>
+        </div>
+        <p class="prose" style="color:var(--ink-soft);">Reach me directly, or hear about my work from the lecturers listed below.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="mailto:tithnisachap@gmail.com">Email me ↗</a>
+          <a class="btn" href="https://github.com/tithnisachap/CS382-Final-Project" target="_blank" rel="noopener">View project on GitHub ↗</a>
+        </div>
+        <div class="ref-grid">
+          <div class="ref-card">
+            <div class="ref-name">Mr. Ratana Soth</div>
+            <div class="ref-role">Lecturer at PIU</div>
+            <a class="ref-email" href="mailto:rsoth@paragoniu.edu.kh">rsoth@paragoniu.edu.kh</a>
+          </div>
+          <div class="ref-card">
+            <div class="ref-name">Mr. Haksrun Lao</div>
+            <div class="ref-role">Lecturer at PIU</div>
+            <a class="ref-email" href="mailto:hlao@paragoniu.edu.kh">hlao@paragoniu.edu.kh</a>
+          </div>
+          <div class="ref-card">
+            <div class="ref-name">Ms. Saovattana Sy</div>
+            <div class="ref-role">Lecturer at PIU</div>
+            <a class="ref-email" href="mailto:ssy1@paragoniu.edu.kh">ssy1@paragoniu.edu.kh</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="section-inner">
+        <p>Tithnisa Chap — CS382 Final Project — Paragon International University</p>
+        <p>Built with the RAG system's own retrieval-table aesthetic.</p>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.navlink'));
+    var sections = links.map(function(l){ return document.querySelector(l.getAttribute('href')); });
+
+    function setActive(){
+      var pos = window.scrollY + window.innerHeight * 0.3;
+      var current = sections[0];
+      for (var i = 0; i < sections.length; i++){
+        if (sections[i] && sections[i].offsetTop <= pos) current = sections[i];
+      }
+      links.forEach(function(l){
+        l.classList.toggle('active', l.getAttribute('href') === '#' + current.id);
+      });
+    }
+    document.addEventListener('scroll', setActive, { passive: true });
+    setActive();
+
+    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+      var revealables = document.querySelectorAll('.project-card, .timeline, .ref-grid');
+      revealables.forEach(function(el){ el.classList.add('reveal'); });
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) e.target.classList.add('in'); });
+      }, { threshold: 0.15 });
+      revealables.forEach(function(el){ io.observe(el); });
+    }
+  })();
+</script>
+</body>
+</html>
