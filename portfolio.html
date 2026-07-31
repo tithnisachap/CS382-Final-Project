@@ -153,11 +153,11 @@
   .hero-top{ display:flex; gap:1.5rem; align-items:center; margin-bottom:1.75rem; }
   .avatar{
     width:68px; height:68px; border-radius:50%; flex:none;
-    background:linear-gradient(155deg, var(--accent) 0%, var(--accent-2) 100%);
-    color:#fff; font-family:var(--serif); font-weight:600; font-size:1.5rem;
-    display:flex; align-items:center; justify-content:center;
     box-shadow:var(--shadow);
+    overflow:hidden;
+    border:1px solid var(--border-strong);
   }
+  .avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
   .hero h1{ font-size:clamp(2.1rem, 4vw, 2.9rem); line-height:1.08; }
   .hero .role{ font-family:var(--mono); color:var(--ink-soft); font-size:0.95rem; margin-top:0.4rem; }
   .hero .lede{ font-size:1.1rem; color:var(--ink-soft); max-width:640px; margin-top:1.4rem; }
@@ -307,7 +307,7 @@
     <section id="intro" class="hero">
       <div class="section-inner">
         <div class="hero-top">
-          <div class="avatar" aria-hidden="true">TC</div>
+          <div class="avatar"><img src="assets/photo.jpg" alt="Tithnisa Chap"></div>
           <div>
             <h1>Tithnisa Chap</h1>
             <div class="role">Computer Science Student · Paragon International University</div>
